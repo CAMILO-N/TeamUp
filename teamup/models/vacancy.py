@@ -54,7 +54,7 @@ class Vacancy(db.Model):
 
     def apply_blocker(self, user):
         """Por qué esa persona no puede postular a este rol; None si puede."""
-        from teamup.choices import APPLICATION_WITHDRAWN, PROJECT_OPEN
+        from teamup.choices import PROJECT_OPEN
 
         project = self.project
         if project.owner_id == user.id:
@@ -64,7 +64,7 @@ class Vacancy(db.Model):
         if not self.is_open or self.free_slots <= 0:
             return f"El rol «{self.role_name}» ya no tiene lugares libres."
         existing = self.application_of(user)
-        if existing is not None and existing.status != APPLICATION_WITHDRAWN:
+        if existing is not None and not existing.can_reapply:
             return f"Ya te postulaste al rol «{self.role_name}»."
         if self.major_id is not None and user.major_id != self.major_id:
             return f"Este rol busca a alguien de {self.major.name}."
