@@ -9,10 +9,11 @@
 <body style="margin:0;padding:24px;background:#17161A;font-family:Arial,Helvetica,sans-serif;color:#FAF7F2;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#222126;border:1px solid #34323A;border-radius:20px;">
         <tr>
-            <td style="padding:32px;">
-                <p style="margin:0 0 24px;font-size:22px;font-weight:bold;">team<span style="color:#E4572E;">up</span></p>
+            {# El color va también en cada texto: algunos correos (como YOPmail) ignoran los estilos del body #}
+            <td style="padding:32px;font-family:Arial,Helvetica,sans-serif;color:#FAF7F2;">
+                <p style="margin:0 0 24px;font-size:22px;font-weight:bold;color:#FAF7F2;">team<span style="color:#E4572E;">up</span></p>
                 <p style="margin:0 0 8px;color:#A29D97;font-size:14px;">Hola, {{ name }}:</p>
-                <p style="margin:0 0 28px;font-size:17px;line-height:1.5;">{{ text }}</p>
+                <p style="margin:0 0 28px;font-size:17px;line-height:1.5;color:#FAF7F2;">{{ text }}</p>
                 {% if url %}
                 <a href="{{ url }}" style="display:inline-block;padding:12px 24px;background:#E4572E;color:#FAF7F2;text-decoration:none;border-radius:999px;font-weight:bold;">Ver en TeamUp</a>
                 {% endif %}
