@@ -41,7 +41,7 @@ def apply(vacancy_id):
         application.decided_at = None
         Notification.send(project.owner,
                           f"@{current_user.username} se postuló al rol «{vacancy.role_name}» en «{project.title}».",
-                          url_for("applications.manage", project_id=project.id))
+                          url_for("applications.manage", project_id=project.id), email=True)
         try:
             db.session.commit()
         except IntegrityError:
@@ -91,7 +91,7 @@ def withdraw(application_id):
             Notification.send(application.project.owner,
                               f"@{current_user.username} salió del equipo de «{application.project.title}» "
                               f"(rol «{application.vacancy.role_name}»).",
-                              url_for("projects.detail", project_id=application.project.id))
+                              url_for("projects.detail", project_id=application.project.id), email=True)
         db.session.commit()
         if was_accepted:
             flash(f"Saliste del equipo de «{application.project.title}».", "success")
@@ -133,10 +133,10 @@ def decide(application_id, decision):
             role = application.vacancy.role_name
             if decision == "accept":
                 Notification.send(application.user, f"¡Te aceptaron en «{project.title}» como «{role}»!",
-                                  url_for("projects.detail", project_id=project.id))
+                                  url_for("projects.detail", project_id=project.id), email=True)
             else:
                 Notification.send(application.user, f"Tu postulación al rol «{role}» en «{project.title}» no fue aceptada.",
-                                  url_for("applications.mine"))
+                                  url_for("applications.mine"), email=True)
             db.session.commit()
             name = f"@{application.user.username}"
             if decision == "accept":

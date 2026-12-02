@@ -109,7 +109,8 @@ def notify_review(review, approved):
     else:
         text = f"Un administrador no aprobó «{project.title}» y volvió a borrador. Mira el motivo en la vista previa."
         link = url_for("projects.preview", project_id=project.id)
-    Notification.send(project.owner, text, link)
+    # Por correo solo la revisión del proyecto; lo de la Vitrina queda en la campana
+    Notification.send(project.owner, text, link, email=not review.is_showcase)
 
 
 @admin.route("/reviews/<int:review_id>/<any(approve, reject):decision>", methods=["POST"])

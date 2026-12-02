@@ -18,9 +18,13 @@ class Notification(db.Model):
     user = db.relationship("User", back_populates="notifications")
 
     @classmethod
-    def send(cls, user, text, link=None):
-        """Crea un aviso para esa persona. Se guarda con el resto de los cambios (db.session.commit())."""
+    def send(cls, user, text, link=None, email=False):
+        """Crea un aviso para esa persona. Se guarda con el resto de los cambios (db.session.commit()).
+
+        Con email=True también le llega por correo, recién cuando el commit sale bien (ver teamup/mailer.py)."""
         notification = cls(user=user, text=text[:300], link=link)
+        # No es una columna: solo le avisa al mailer que este aviso va también por correo
+        notification.by_email = email
         db.session.add(notification)
         return notification
 
