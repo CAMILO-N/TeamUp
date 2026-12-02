@@ -35,7 +35,7 @@ def new(project_id):
         # El creador sabe que está en revisión, pero no quién lo reportó
         Notification.send(project.owner, f"«{project.title}» recibió un reporte y quedó en revisión. "
                                          "Un administrador lo revisará pronto.",
-                          url_for("projects.detail", project_id=project.id))
+                          url_for("projects.detail", project_id=project.id), email=True)
         try:
             db.session.commit()
         except IntegrityError:
