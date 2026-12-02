@@ -1,8 +1,8 @@
 from datetime import datetime
 
 from teamup.choices import (
-    APPLICATION_ACCEPTED, APPLICATION_PENDING, APPLICATION_REJECTED, APPLICATION_STATUSES, APPLICATION_WITHDRAWN,
-    label,
+    APPLICATION_ACCEPTED, APPLICATION_PENDING, APPLICATION_REJECTED, APPLICATION_REMOVED, APPLICATION_STATUSES,
+    APPLICATION_WITHDRAWN, label,
 )
 from teamup.extensions import db
 
@@ -45,6 +45,11 @@ class Application(db.Model):
         return self.status == APPLICATION_WITHDRAWN
 
     @property
+    def can_reapply(self):
+        """Se retiró o lo sacaron del equipo: puede volver a postularse a este rol."""
+        return self.status in (APPLICATION_WITHDRAWN, APPLICATION_REMOVED)
+
+    @property
     def can_withdraw(self):
         """La persona puede retirarse mientras espera o, si ya está en el equipo, mientras el proyecto no termine."""
         return self.is_pending or (self.is_accepted and not self.project.is_finished)
@@ -77,6 +82,14 @@ class Application(db.Model):
         self._decide(APPLICATION_WITHDRAWN)
         if was_accepted:
             self.vacancy.update_status()
+        return None
+
+    def remove(self):
+        """El creador saca a alguien del equipo. Su lugar vuelve a quedar libre."""
+        if not self.is_accepted:
+            return "Solo se puede sacar a alguien que está en el equipo."
+        self._decide(APPLICATION_REMOVED)
+        self.vacancy.update_status()
         return None
 
     def _decide(self, status):

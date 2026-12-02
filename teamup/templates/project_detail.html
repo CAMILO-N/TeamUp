@@ -95,7 +95,7 @@
                             {# Postularme: solo si el proyecto está abierto y no es del usuario. Las reglas las vuelve a revisar el servidor #}
                             {% if not is_owner and project.status == "open" and not project.is_hidden %}
                             {% set mine = vacancy.application_of(current_user) %}
-                            {% if mine and not mine.is_withdrawn %}
+                            {% if mine and not mine.can_reapply %}
                             <a href="{{ url_for('applications.mine') }}" class="badge app-status app-status--{{ mine.status }}">{{ mine.status_label }}</a>
                             {% elif vacancy.free_slots == 0 %}
                             <span class="badge badge--off">Completo</span>
