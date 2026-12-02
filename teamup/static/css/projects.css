@@ -435,7 +435,8 @@ a.wizard__item:hover { color: var(--bone); border-color: var(--gray); }
 .app-status--pending { color: var(--ochre); background: rgba(242, 179, 61, 0.1); border-color: rgba(242, 179, 61, 0.45); }
 .app-status--accepted { color: #7BC47F; background: rgba(123, 196, 127, 0.1); border-color: rgba(123, 196, 127, 0.4); }
 .app-status--rejected { color: #ffb4a3; background: rgba(196, 64, 42, 0.12); border-color: var(--brick); }
-.app-status--withdrawn { color: var(--gray); background: rgba(162, 157, 151, 0.1); }
+.app-status--withdrawn,
+.app-status--removed { color: var(--gray); background: rgba(162, 157, 151, 0.1); }
 
 /* Rol sin lista (al postularse) y aviso de un rol que no es para tu carrera */
 .role--single { padding: 0; border-top: 0; }

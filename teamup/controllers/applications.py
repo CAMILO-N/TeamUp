@@ -111,12 +111,12 @@ def manage(project_id):
     return render_template("project_applications.html", project=project, csrf_form=ActionForm())
 
 
-@applications.route("/applications/<int:application_id>/<any(accept, reject):decision>", methods=["POST"])
+@applications.route("/applications/<int:application_id>/<any(accept, reject, remove):decision>", methods=["POST"])
 @login_required
 def decide(application_id, decision):
     application = db.get_or_404(Application, application_id)
     project = application.project
-    # Solo el creador del proyecto acepta o rechaza
+    # Solo el creador del proyecto acepta, rechaza o saca a alguien del equipo
     if project.owner_id != current_user.id:
         abort(403)
 
@@ -125,7 +125,7 @@ def decide(application_id, decision):
     elif project.is_finished:
         flash("Un proyecto terminado ya no cambia su equipo.", "error")
     else:
-        error = application.accept() if decision == "accept" else application.reject()
+        error = {"accept": application.accept, "reject": application.reject, "remove": application.remove}[decision]()
         if error:
             db.session.rollback()
             flash(error, "error")
@@ -134,6 +134,9 @@ def decide(application_id, decision):
             if decision == "accept":
                 Notification.send(application.user, f"¡Te aceptaron en «{project.title}» como «{role}»!",
                                   url_for("projects.detail", project_id=project.id), email=True)
+            elif decision == "remove":
+                Notification.send(application.user, f"Ya no formas parte del equipo de «{project.title}» (rol «{role}»).",
+                                  url_for("applications.mine"), email=True)
             else:
                 Notification.send(application.user, f"Tu postulación al rol «{role}» en «{project.title}» no fue aceptada.",
                                   url_for("applications.mine"), email=True)
@@ -141,6 +144,8 @@ def decide(application_id, decision):
             name = f"@{application.user.username}"
             if decision == "accept":
                 flash(f"{name} ahora es parte del equipo como «{application.vacancy.role_name}».", "success")
+            elif decision == "remove":
+                flash(f"Sacaste a {name} del equipo. Su lugar quedó libre.", "success")
             else:
                 flash(f"Rechazaste la postulación de {name}.", "success")
     return redirect(url_for("applications.manage", project_id=project.id))

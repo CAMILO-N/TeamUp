@@ -73,12 +73,15 @@ APPLICATION_PENDING = "pending"
 APPLICATION_ACCEPTED = "accepted"
 APPLICATION_REJECTED = "rejected"
 APPLICATION_WITHDRAWN = "withdrawn"
+# El creador sacó a la persona del equipo (puede volver a postularse)
+APPLICATION_REMOVED = "removed"
 
 APPLICATION_STATUSES = [
     (APPLICATION_PENDING, "Pendiente"),
     (APPLICATION_ACCEPTED, "Aceptada"),
     (APPLICATION_REJECTED, "Rechazada"),
     (APPLICATION_WITHDRAWN, "Retirada"),
+    (APPLICATION_REMOVED, "Fuera del equipo"),
 ]
 
 # Motivos para reportar un proyecto

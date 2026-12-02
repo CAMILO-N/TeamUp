@@ -1,5 +1,5 @@
 {# Postulaciones de un proyecto, agrupadas por rol. Solo las ve su creador.
-   Espera: project y csrf_form. Envía (POST, sin campos): applications.decide con decision = accept | reject.
+   Espera: project y csrf_form. Envía (POST, sin campos): applications.decide con decision = accept | reject | remove.
    Un proyecto terminado solo se ve: no muestra botones. #}
 {% from "_fields.html" import csrf_input %}
 {% from "_projects.html" import status_badge %}
@@ -46,9 +46,9 @@
             {% if vacancy.applications %}
             <ul class="app-list">
                 {# Primero las que esperan respuesta, luego el equipo y al final las cerradas #}
-                {% for state in ("pending", "accepted", "rejected", "withdrawn") %}
+                {% for state in ("pending", "accepted", "rejected", "withdrawn", "removed") %}
                 {% for a in vacancy.applications if a.status == state %}
-                <li class="app-card{{ ' app-card--muted' if state in ('rejected', 'withdrawn') }}">
+                <li class="app-card{{ ' app-card--muted' if state in ('rejected', 'withdrawn', 'removed') }}">
                     <div class="app-card__head">
                         <div class="person person--tight">
                             <span class="person__avatar person__avatar--sm{{ ' person__avatar--member' if a.is_accepted }}" aria-hidden="true">{{ a.user.initials }}</span>
@@ -82,6 +82,11 @@
                                 <button type="submit" class="btn btn--outline-danger btn--sm">Rechazar</button>
                             </form>
                         </div>
+                        {% elif a.is_accepted and not project.is_finished %}
+                        <form method="POST" action="{{ url_for('applications.decide', application_id=a.id, decision='remove') }}">
+                            {{ csrf_input(csrf_form) }}
+                            <button type="submit" class="btn btn--outline-danger btn--sm">Sacar del equipo</button>
+                        </form>
                         {% endif %}
                     </div>
                 </li>
