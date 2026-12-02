@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 from flask import Flask, render_template
 
-from teamup.extensions import db, login_manager, migrate
+from teamup.extensions import db, login_manager, mail, migrate
 
 
 def database_uri():
@@ -38,11 +38,23 @@ def create_app():
         raise RuntimeError("Falta la variable SECRET_KEY en Vercel.")
     app.config["SECRET_KEY"] = secret_key or "teamup-dev-key"
 
+    # Correo (Brevo por SMTP). El usuario, la clave y el remitente vienen del .env o de Vercel
+    app.config["MAIL_SERVER"] = os.environ.get("MAIL_SERVER", "smtp-relay.brevo.com").strip()
+    app.config["MAIL_PORT"] = 587
+    app.config["MAIL_USE_TLS"] = True
+    app.config["MAIL_USERNAME"] = os.environ.get("MAIL_USERNAME")
+    app.config["MAIL_PASSWORD"] = os.environ.get("MAIL_PASSWORD")
+    app.config["MAIL_DEFAULT_SENDER"] = ("TeamUp", os.environ.get("MAIL_SENDER", "teamup.campus.cs@gmail.com"))
+    # Solo se envía de verdad con MAIL_ENABLED=1; si no, los correos se arman pero no salen (pruebas)
+    app.config["MAIL_ENABLED"] = os.environ.get("MAIL_ENABLED") == "1"
+    app.config["MAIL_SUPPRESS_SEND"] = not app.config["MAIL_ENABLED"]
+
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"
     login_manager.login_message = "Inicia sesión para continuar."
+    mail.init_app(app)
 
     # Se importan los modelos para que Flask-Migrate conozca sus tablas
     from teamup.models import (
@@ -89,5 +101,9 @@ def create_app():
 
     from teamup.commands import register_commands
     register_commands(app)
+
+    # Después de cada commit, manda por correo los avisos marcados con email=True
+    from teamup.mailer import register_mailer
+    register_mailer(app)
 
     return app
