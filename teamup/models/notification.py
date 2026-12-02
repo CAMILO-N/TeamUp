@@ -29,5 +29,14 @@ class Notification(db.Model):
         return notification
 
     @classmethod
+    def send_to_admins(cls, text, link=None, email=False):
+        """Crea el mismo aviso para cada administrador activo."""
+        from teamup.models.role import ADMIN, Role
+        from teamup.models.user import User
+
+        admins = User.query.join(User.role).filter(Role.name == ADMIN, User.is_active.is_(True)).all()
+        return [cls.send(admin, text, link, email) for admin in admins]
+
+    @classmethod
     def unread_count(cls, user):
         return cls.query.filter_by(user_id=user.id, is_read=False).count()
