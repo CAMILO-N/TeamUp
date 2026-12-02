@@ -115,6 +115,7 @@ class Project(db.Model):
             back_to = PROJECT_OPEN if self.status in (PROJECT_DRAFT, PROJECT_PENDING_REVIEW) else self.status
             request = ValidationRequest(source=source, return_status=back_to)
             self.reviews.insert(0, request)
+            self.notify_admins(source)
         request.detail = detail
         self.status = PROJECT_PENDING_REVIEW
         return request
@@ -215,6 +216,21 @@ class Project(db.Model):
 
         self.reviews.insert(0, ValidationRequest(source=REVIEW_SHOWCASE, return_status=PROJECT_FINISHED,
                                                  detail="Terminado: pide entrar a la Vitrina"))
+        self.notify_admins(REVIEW_SHOWCASE)
+
+    def notify_admins(self, source):
+        """Avisa a los administradores (campana y correo) que entró un pedido nuevo a la cola de Revisión."""
+        from flask import url_for
+
+        from teamup.choices import REVIEW_REPORT
+        from teamup.models.notification import Notification
+
+        texts = {
+            REVIEW_REPORT: f"«{self.title}» fue reportado y salió de Explorar hasta que lo revises.",
+            REVIEW_BANNED_WORDS: f"«{self.title}» usa palabras del filtro y espera tu revisión.",
+            REVIEW_SHOWCASE: f"«{self.title}» terminó y pide entrar a la Vitrina.",
+        }
+        Notification.send_to_admins(texts[source], url_for("admin.reviews"), email=True)
 
     @classmethod
     def search(cls, category_id=None, faculty_id=None, major_id=None, modality=None, weekly_hours=None):
